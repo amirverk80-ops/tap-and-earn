@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tap and Earn</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 5vw;
+      background: url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b?auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+    button, input {
+      padding: 4vw 8vw;
+      font-size: 5vw;
+      cursor: pointer;
+      border: none;
+      border-radius: 1vw;
+      background-color: rgba(255, 255, 255, 0.9);
+      color: #333;
+      transition: background-color 0.3s;
+      margin: 2vw auto;
+      display: block;
+      max-width: 90vw;
+    }
+    button:hover {
+      background-color: rgba(255, 255, 255, 1);
+    }
+    input {
+      width: 80vw;
+    }
+    #count, #balance {
+      font-size: 5vw;
+      margin: 4vw 0;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    }
+    #paymentOptions, #formSection {
+      display: none;
+    }
+    #header {
+      font-size: 4vw;
+      font-weight: bold;
+      margin-bottom: 5vw;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    }
+    h1 {
+      font-size: 6vw;
+      margin-bottom: 3vw;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    }
+    p {
+      font-size: 4vw;
+      margin-bottom: 5vw;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">This app uploaded by Umar Virk</div>
+
+<h1>Tap and Earn</h1>
+<p>Daily limit: 50,000 taps</p>
+
+<button id="tapBtn">💣</button>
+
+<div id="count">Taps: 0</div>
+<div id="balance">Balance: ₹0</div>
+
+<button id="withdrawBtn">Withdraw</button>
+
+<!-- Payment Method Options -->
+<div id="paymentOptions">
+  <p>Select Payment Method:</p>
+  <button onclick="selectMethod('Easypaisa')">Easypaisa</button>
+  <button onclick="selectMethod('JazzCash')">JazzCash</button>
+</div>
+
+<!-- Form for name and number -->
+<div id="formSection">
+  <input type="text" id="name" placeholder="Your Name" /><br>
+  <input type="text" id="number" placeholder="Your Number" /><br>
+  <button onclick="submitForm()">Submit</button>
+</div>
+
+<script>
+  const dailyLimit = 50000;
+  let taps = 0;
+  let selectedMethod = "";
+
+  function loadTaps() {
+    const savedDate = localStorage.getItem('tapDate');
+    const today = new Date().toISOString().slice(0,10);
+    if (savedDate === today) {
+      taps = parseInt(localStorage.getItem('tapCount')) || 0;
+    } else {
+      taps = 0;
+      localStorage.setItem('tapDate', today);
+      localStorage.setItem('tapCount', taps);
+    }
+  }
+
+  function saveTaps() {
+    localStorage.setItem('tapCount', taps);
+  }
+
+  function updateUI() {
+    document.getElementById('count').innerText = `Taps: ${taps}`;
+    const balance = taps / 1000;
+    document.getElementById('balance').innerText = `Balance: ₹${balance.toFixed(2)}`;
+  }
+
+  document.getElementById('tapBtn').addEventListener('click', () => {
+    if (taps < dailyLimit) {
+      taps++;
+      saveTaps();
+      updateUI();
+    } else {
+      alert('Daily tap limit reached! Come back tomorrow.');
+    }
+  });
+
+  document.getElementById('withdrawBtn').addEventListener('click', () => {
+    const balance = taps / 1000;
+    if (balance >= 1) {
+      document.getElementById('paymentOptions').style.display = 'block';
+    } else {
+      alert('Minimum balance ₹1 required to withdraw.');
+    }
+  });
+
+  function selectMethod(method) {
+    selectedMethod = method;
+    document.getElementById('paymentOptions').style.display = 'none';
+    document.getElementById('formSection').style.display = 'block';
+  }
+
+  function submitForm() {
+    const name = document.getElementById('name').value.trim();
+    const number = document.getElementById('number').value.trim();
+    const balance = (taps / 1000).toFixed(2);
+
+    if (!name || !number) {
+      alert("Please enter your name and number.");
+      return;
+    }
+
+    const message = `Withdraw Request:\nName: ${name}\nNumber: ${number}\nMethod: ${selectedMethod}\nBalance: ₹${balance}`;
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappNumber = "923291716924"; // ← Aapka WhatsApp number (without +)
+    const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+
+    // Reset taps after withdraw
+    taps = 0;
+    saveTaps();
+    updateUI();
+
+    // Open WhatsApp with message
+    window.open(whatsappURL, "_blank");
+  }
+
+  loadTaps();
+  updateUI();
+</script>
+
+</body>
+</html>
